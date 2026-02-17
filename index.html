@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Bird Are You? — A Birdwatching Personality Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1a2e1a;
+    --moss: #2d4a2d;
+    --fern: #3d6b3d;
+    --sage: #7a9e7a;
+    --mist: #b8cdb8;
+    --cream: #f5f0e8;
+    --parchment: #ede5d0;
+    --gold: #c9a84c;
+    --amber: #e8b84b;
+    --rust: #8b4513;
+    --dawn: #f9f3e8;
+    --ink: #1a1a1a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background-color: var(--forest);
+    background-image: url('background.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* Dark overlay on background for readability */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(10, 20, 10, 0.72) 0%,
+      rgba(15, 28, 15, 0.78) 50%,
+      rgba(10, 20, 10, 0.82) 100%
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-wrapper {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 80px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    width: 100%;
+    max-width: 680px;
+    background: var(--dawn);
+    border-radius: 4px;
+    box-shadow:
+      0 2px 4px rgba(0,0,0,0.1),
+      0 20px 60px rgba(0,0,0,0.4),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Paper texture overlay */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0.5;
+  }
+
+  /* ── HEADER BANNER ── */
+  .header-banner {
+    background: var(--forest);
+    padding: 48px 40px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header-banner::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--amber), var(--gold), transparent);
+  }
+
+  .header-label {
+    font-family: 'Lato', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+
+  .header-title em {
+    font-style: italic;
+    color: var(--amber);
+  }
+
+  .header-subtitle {
+    font-family: 'Lato', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--mist);
+    letter-spacing: 1px;
+    line-height: 1.6;
+    max-width: 420px;
+    margin: 0 auto 24px;
+  }
+
+  .bird-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    font-size: 26px;
+    margin-top: 8px;
+    opacity: 0.85;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-section {
+    padding: 20px 40px 0;
+    background: var(--parchment);
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .progress-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+
+  .progress-count {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    color: var(--moss);
+  }
+
+  .progress-bar-bg {
+    height: 3px;
+    background: var(--mist);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--fern), var(--gold));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ── QUESTION BODY ── */
+  .question-body {
+    padding: 32px 40px 40px;
+    background: var(--parchment);
+  }
+
+  .question-number {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .question-scene {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+    font-style: italic;
+    color: var(--moss);
+    line-height: 1.5;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(122,158,122,0.25);
+  }
+
+  /* ── OPTIONS ── */
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: white;
+    border: 1.5px solid rgba(122,158,122,0.2);
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(61,107,61,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .option-btn:hover {
+    border-color: var(--fern);
+    transform: translateX(4px);
+    box-shadow: -3px 0 0 var(--fern), 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .option-btn:hover::before { opacity: 1; }
+
+  .option-btn.selected {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(201,168,76,0.03));
+    box-shadow: -3px 0 0 var(--gold), 0 4px 16px rgba(201,168,76,0.15);
+    transform: translateX(4px);
+  }
+
+  .option-letter {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--parchment);
+    border: 1.5px solid var(--mist);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--sage);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .option-btn.selected .option-letter {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: white;
+  }
+
+  .option-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: #3a3a3a;
+    line-height: 1.45;
+    font-family: 'Lato', sans-serif;
+  }
+
+  /* ── NAV ── */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px 32px;
+    background: var(--parchment);
+    border-top: 1px solid rgba(122,158,122,0.15);
+  }
+
+  .nav-btn {
+    padding: 11px 28px;
+    border: 1.5px solid var(--fern);
+    background: transparent;
+    color: var(--moss);
+    font-family: 'Lato', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover {
+    background: var(--fern);
+    color: white;
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .nav-btn.primary {
+    background: var(--forest);
+    color: var(--cream);
+    border-color: var(--forest);
+  }
+
+  .nav-btn.primary:hover {
+    background: var(--moss);
+    border-color: var(--moss);
+  }
+
+  .nav-btn.primary:disabled {
+    background: var(--mist);
+    border-color: var(--mist);
+    color: white;
+    cursor: not-allowed;
+  }
+
+  /* ── INTRO SCREEN ── */
+  .intro-content {
+    padding: 40px 40px 48px;
+    background: var(--parchment);
+  }
+
+  .intro-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    color: var(--moss);
+    line-height: 1.8;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .intro-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0;
+    color: var(--gold);
+    font-size: 18px;
+  }
+
+  .intro-divider::before,
+  .intro-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold));
+  }
+
+  .intro-divider::after {
+    background: linear-gradient(90deg, var(--gold), transparent);
+  }
+
+  .bird-types-preview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .bird-preview-pill {
+    background: white;
+    border: 1px solid rgba(122,158,122,0.2);
+    border-radius: 40px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--moss);
+    font-weight: 400;
+  }
+
+  .bird-preview-pill span {
+    display: block;
+    font-size: 18px;
+    margin-bottom: 2px;
+  }
+
+  .start-btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: var(--forest);
+    color: var(--cream);
+    font-family: 'Lato', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .start-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .start-btn:hover {
+    background: var(--moss);
+    letter-spacing: 4px;
+  }
+
+  .start-btn:hover::after { opacity: 1; }
+
+  /* ── RESULTS SCREEN ── */
+  .results-screen { display: none; }
+
+  .results-banner {
+    background: var(--forest);
+    padding: 48px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .results-banner::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--amber), var(--gold), transparent);
+  }
+
+  .result-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .result-bird-photo {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--gold);
+    box-shadow: 0 0 0 6px rgba(201,168,76,0.15), 0 16px 40px rgba(0,0,0,0.5);
+    display: block;
+    margin: 0 auto 20px;
+    animation: floatBird 3s ease-in-out infinite;
+  }
+
+  @keyframes floatBird {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .result-bird-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .result-bird-type {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--amber);
+    margin-bottom: 0;
+  }
+
+  .results-body {
+    padding: 36px 40px;
+    background: var(--parchment);
+  }
+
+  .result-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+    justify-content: center;
+  }
+
+  .trait-tag {
+    background: white;
+    border: 1px solid rgba(122,158,122,0.3);
+    color: var(--moss);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 40px;
+  }
+
+  .result-description {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-style: italic;
+    color: #3a4a3a;
+    line-height: 1.8;
+    text-align: center;
+    margin-bottom: 32px;
+    padding: 24px;
+    background: white;
+    border-radius: 4px;
+    border-left: 3px solid var(--gold);
+  }
+
+  .compatibility-section {
+    margin-bottom: 32px;
+  }
+
+  .section-heading {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .compat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .compat-card {
+    background: white;
+    border-radius: 4px;
+    padding: 16px;
+    border: 1px solid rgba(122,158,122,0.15);
+  }
+
+  .compat-card-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .compat-card-label.best { color: var(--fern); }
+  .compat-card-label.balance { color: var(--rust); }
+
+  .compat-bird {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    color: var(--moss);
+    font-style: italic;
+  }
+
+  .compat-reason {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* Share section */
+  .share-section {
+    border-top: 1px solid rgba(122,158,122,0.2);
+    padding-top: 28px;
+    text-align: center;
+  }
+
+  .share-btn {
+    display: inline-block;
+    padding: 13px 32px;
+    background: var(--forest);
+    color: var(--cream);
+    font-family: 'Lato', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 6px;
+  }
+
+  .share-btn:hover {
+    background: var(--moss);
+  }
+
+  .share-btn.outline {
+    background: transparent;
+    border: 1.5px solid var(--fern);
+    color: var(--moss);
+  }
+
+  .share-btn.outline:hover {
+    background: var(--fern);
+    color: white;
+  }
+
+  /* Story card for download */
+  #story-card {
+    display: none;
+    position: fixed;
+    top: -9999px;
+    left: -9999px;
+    width: 1080px;
+    height: 1920px;
+  }
+
+  /* Transitions */
+  .screen { transition: opacity 0.3s ease; }
+  .fade-in { animation: fadeIn 0.4s ease forwards; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .header-banner, .intro-content, .question-body, .nav-row, .results-body { padding-left: 24px; padding-right: 24px; }
+    .progress-section { padding-left: 24px; padding-right: 24px; }
+    .bird-types-preview { grid-template-columns: repeat(2, 1fr); }
+    .compat-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+  <div class="card">
+
+    <!-- HEADER (always visible) -->
+    <div class="header-banner">
+      <div class="header-label">A Nature Walk Personality Quiz</div>
+      <h1 class="header-title">What <em>Bird</em> Are You?</h1>
+      <p class="header-subtitle">Pack your binoculars and follow the trail. The forest already knows your answer.</p>
+      <div class="bird-row">🦅 🦉 🦜 🐦 🦢 🌟</div>
+    </div>
+
+    <!-- INTRO SCREEN -->
+    <div id="intro-screen" class="screen intro-content fade-in">
+      <p class="intro-text">
+        It's early morning. The air is still. Golden light filters through the canopy as you step onto the trail — binoculars in hand, notebook in pocket, nowhere else to be.
+      </p>
+      <p class="intro-text" style="font-size:0.9rem; margin-bottom:0;">
+        Eight moments await. Each choice will reveal the bird that mirrors your nature.
+      </p>
+      <div class="intro-divider">✦</div>
+      <div class="bird-types-preview">
+        <div class="bird-preview-pill"><span>🦅</span>The Eagle</div>
+        <div class="bird-preview-pill"><span>🦉</span>The Owl</div>
+        <div class="bird-preview-pill"><span>🦜</span>The Parrot</div>
+        <div class="bird-preview-pill"><span>🐦</span>The Sparrow</div>
+        <div class="bird-preview-pill"><span>🦢</span>The Swan</div>
+        <div class="bird-preview-pill"><span>🌟</span>The Hummingbird</div>
+      </div>
+      <button class="start-btn" onclick="startQuiz()">Begin the Walk →</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="screen" style="display:none;">
+      <div class="progress-section">
+        <div class="progress-meta">
+          <span class="progress-label">Your Journey</span>
+          <span class="progress-count" id="progress-count">Question 1 of 8</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-bar" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="question-body fade-in" id="question-body">
+        <div class="question-number" id="question-number">Scene 01</div>
+        <div class="question-scene" id="question-scene"></div>
+        <div class="options-grid" id="options-grid"></div>
+      </div>
+      <div class="nav-row">
+        <button class="nav-btn" id="btn-back" onclick="prevQuestion()" disabled>← Back</button>
+        <button class="nav-btn primary" id="btn-next" onclick="nextQuestion()" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="results-screen" class="screen results-screen">
+      <div class="results-banner">
+        <div class="result-label">Your Bird Personality</div>
+        <img class="result-bird-photo" id="result-photo" src="" alt="" />
+        <div class="result-bird-name" id="result-name"></div>
+        <div class="result-bird-type" id="result-type"></div>
+      </div>
+      <div class="results-body fade-in">
+        <div class="result-traits" id="result-traits"></div>
+        <div class="result-description" id="result-desc"></div>
+        <div class="compatibility-section">
+          <div class="section-heading">Compatibility</div>
+          <div class="compat-grid" id="compat-grid"></div>
+        </div>
+        <div class="share-section">
+          <div class="section-heading" style="margin-bottom:16px;">Share Your Result</div>
+          <button class="share-btn outline" onclick="retakeQuiz()">↺ Retake Quiz</button>
+          <button class="share-btn" onclick="downloadCard()">↓ Download Story Card</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- .card -->
+</div><!-- .page-wrapper -->
+
+<!-- Hidden canvas for story card generation -->
+<canvas id="story-canvas" style="display:none;"></canvas>
+
+<script>
+const questions = [
+  {
+    scene: "You reach the trailhead and find two paths ahead.",
+    options: [
+      { text: "Take the left — it's mapped with known sightings.", scores: { eagle: 2, owl: 1 } },
+      { text: "Take the right — that mysterious call draws you in.", scores: { hummingbird: 2, parrot: 1 } },
+      { text: "Stand at the fork and listen before deciding.", scores: { owl: 2, swan: 1 } },
+      { text: "Take the right, but set a turnaround time.", scores: { sparrow: 2, eagle: 1 } }
+    ]
+  },
+  {
+    scene: "A rare bird appears. A stranger nearby whispers excitedly.",
+    options: [
+      { text: "Share what you know — you love these moments.", scores: { parrot: 2, sparrow: 1 } },
+      { text: "Nod politely and stay focused on the bird.", scores: { eagle: 2, owl: 1 } },
+      { text: "Forget the bird and strike up a conversation.", scores: { parrot: 2, hummingbird: 1 } },
+      { text: "Feel a quiet connection. The stranger fades away.", scores: { swan: 2, owl: 1 } }
+    ]
+  },
+  {
+    scene: "Rain falls suddenly and you have nothing to shelter with.",
+    options: [
+      { text: "Find a tree and use the time to review notes.", scores: { owl: 2, sparrow: 1 } },
+      { text: "Keep walking — rain brings out different birds anyway.", scores: { eagle: 2, hummingbird: 1 } },
+      { text: "Call out to nearby walkers to share your tarp.", scores: { sparrow: 2, parrot: 1 } },
+      { text: "Stand in it briefly and enjoy the surprise.", scores: { swan: 2, hummingbird: 1 } }
+    ]
+  },
+  {
+    scene: "You find a small bird grounded, watching you without fear.",
+    options: [
+      { text: "Cup it gently and look for a rescue centre.", scores: { sparrow: 2, swan: 1 } },
+      { text: "Document the injury and conta
